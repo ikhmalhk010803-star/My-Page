@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Something I Want To Tell</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('https://i.imgur.com/u5bwgCt.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      text-align: center;
+      padding-top: 100px;
+      color: #fff;
+      transition: background-image 1s ease-in-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px #000;
+    }
+
+    #buttons {
+      margin-top: 30px;
+    }
+
+    button {
+      font-size: 1.2em;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    #yesBtn {
+      background-color: #ff6f91;
+      color: white;
+    }
+
+    #yesBtn:hover {
+      background-color: #ff4e7a;
+    }
+
+    #noBtn {
+      background-color: #ccc;
+      color: #333;
+    }
+
+    #noBtn:hover {
+      background-color: #bbb;
+    }
+
+    #imageContainer {
+      margin-top: 30px;
+      display: none;
+      animation: fadeIn 2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .loveMessage {
+      font-size: 1.4em;
+      margin-top: 20px;
+      color: #ff3366;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    #notResponding {
+      margin-top: 30px;
+      font-size: 1.2em;
+      color: red;
+      display: none;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="mainHeading">Will you be my Mine 👉👈...?</h1>
+  <div id="buttons">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 😢</button>
+  </div>
+
+  <div id="imageContainer">
+    <img src="https://i.imgur.com/nDMSv4S.jpeg" alt="Us Together" width="300">
+    <p class="loveMessage">I’ve been dreaming of this moment—and now it’s real. You mean the world to me 💖</p>
+  </div>
+
+  <div id="notResponding">Sorry, u stil need to click Yes... 😶</div>
+
+  <!-- Main & Yes Song -->
+  <audio id="mainSong" preload="auto" muted>
+    <source src="https://github.com/ikhmalhk010803-star/confession-song/raw/refs/heads/main/JVKE_-_her_@BaseNaija.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- No Song -->
+  <audio id="noSong" preload="auto" muted>
+    <source src="https://github.com/ikhmalhk010803-star/sad-song/raw/refs/heads/main/sombr%20-%20back%20to%20friends%20(official%20audio).mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    let noClicks = 0;
+    const heading = document.getElementById("mainHeading");
+    const mainSong = document.getElementById("mainSong");
+    const noSong = document.getElementById("noSong");
+
+    mainSong.volume = 0.45;
+    noSong.volume = 0.45;
+
+    function fadeIn(audio, duration = 3000, targetVolume = 0.3) {
+      audio.muted = false;
+      audio.volume = 0;
+      audio.play();
+      const step = 0.01;
+      const interval = duration / (targetVolume / step);
+      const fade = setInterval(() => {
+        if (audio.volume < targetVolume) {
+          audio.volume = Math.min(audio.volume + step, targetVolume);
+        } else {
+          clearInterval(fade);
+        }
+      }, interval);
+    }
+
+    function fadeOut(audio, duration = 3000) {
+      const step = 0.01;
+      const interval = duration / (1 / step);
+      const fade = setInterval(() => {
+        if (audio.volume > 0) {
+          audio.volume = Math.max(audio.volume - step, 0);
+        } else {
+          clearInterval(fade);
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      }, interval);
+    }
+
+    document.getElementById("yesBtn").onclick = function() {
+      document.title = "You Said Yes 💖";
+      heading.textContent = "You said yes... I'm yours forever 💞";
+      document.body.style.backgroundImage = "url('https://i.imgur.com/1vZU18I.jpeg')";
+      document.getElementById("imageContainer").style.display = "block";
+      document.getElementById("buttons").style.display = "none";
+      document.getElementById("notResponding").style.display = "none";
+
+      fadeOut(noSong);
+      mainSong.currentTime = 31;
+      fadeIn(mainSong);
+      launchHeartConfetti();
+    };
+
+    document.getElementById("noBtn").onclick = function() {
+      noClicks++;
+      if (noClicks === 1) {
+        document.getElementById("noBtn").textContent = "Are you sure about that?";
+        document.title = "You Broke My Heart 💔";
+        heading.textContent = "Did I get rejected..? 😢";
+        document.body.style.backgroundImage = "url('https://i.imgur.com/1z24pO6.jpeg')";
+
+        fadeOut(mainSong);
+        noSong.currentTime = 20;
+        fadeIn(noSong);
+      } else if (noClicks === 2) {
+        document.getElementById("noBtn").disabled = true;
+        document.getElementById("notResponding").style.display = "block";
+      }
+    };
+
+    function launchHeartConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const hearts = [];
+  for (let i = 0; i < 100; i++) {
+    hearts.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      size: Math.random() * 20 + 10,
+      speed: Math.random() * 3 + 2,
+      opacity: Math.random() * 0.5 + 0.5
+    });
+  }
+
+  function drawHeart(x, y, size, opacity) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 100, size / 100);
+    ctx.beginPath();
+    ctx.moveTo(75, 40);
+    ctx.bezierCurveTo(75, 37, 70, 25, 50, 25);
+    ctx.bezierCurveTo(20, 25, 20, 62.5, 20, 62.5);
+    ctx.bezierCurveTo(20, 80, 40, 102, 75, 120);
+    ctx.bezierCurveTo(110, 102, 130, 80, 130, 62.5);
+    ctx.bezierCurveTo(130, 62.5, 130, 25, 100, 25);
+    ctx.bezierCurveTo(85, 25, 75, 37, 75, 40);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(255, 105, 180, ${opacity})`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hearts.forEach((heart) => {
+      drawHeart(heart.x, heart.y, heart.size, heart.opacity);
+      heart.y += heart.speed;
+      if (heart.y > canvas.height) {
+        heart.y = -heart.size;
+        heart.x = Math.random() * canvas.width;
+      }
+    });
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
+  </script>
+</body>
+</html>
+
